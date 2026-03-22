@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h3 style="margin-top:0;">📝 创建新训练课表</h3>
+  <div class="muted">
+    填写你的训练目标和个人情况，系统会生成专属的训练计划。<br>
+    你可以同时保存多个不同目标的课表（如5K、10K、周跑量等），系统会智能检测冲突。
+  </div>
+  <div style="margin-top: 12px;">
+    <a class="btn secondary" href="{{ url_for('view_plans') }}" style="font-size: 14px;">查看我的所有课表 →</a>
+  </div>
+
+  <form method="post">
+    <div class="card">
+      <h4 style="margin-top:0;">A. 基础情况</h4>
+      <div class="row">
+        <div>
+          <label>昵称</label>
+          <input name="name" required placeholder="例如：Ziye">
+        </div>
+        <div>
+          <label>课表名称（可选）</label>
+          <input name="plan_name" placeholder="留空则自动命名">
+          <div class="muted" style="margin-top:4px;">例如：春季备赛、减脂计划等</div>
+        </div>
+        <div>
+          <label>每周能跑几天</label>
+          <select name="weekly_days">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+        <div>
+          <label>单次最长训练时长（分钟）</label>
+          <input name="max_minutes" type="number" value="50" min="20" max="240">
+        </div>
+        <div>
+          <label>当前周跑量（km）</label>
+          <input name="current_weekly_km" type="number" step="0.1" value="10" min="0">
+        </div>
+        <div>
+          <label>最近最长一次跑（km）</label>
+          <input name="longest_run_km" type="number" step="0.1" value="5" min="0">
+        </div>
+        <div>
+          <label>伤病风险</label>
+          <select name="injury_risk">
+            <option value="low">低</option>
+            <option value="normal" selected>中</option>
+            <option value="high">高</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">B. 训练目标</h4>
+
+      <div class="row">
+        <div>
+          <label>目标类型</label>
+          <select name="goal_type" id="goal_type">
+            <option value="monthly_km">📊 月跑量目标</option>
+            <option value="distance_event">🎯 距离目标（半马/全马/越野）</option>
+            <option value="time_goal">⏱️ 时间目标（配速提升）</option>
+            <option value="race_plan" selected>🏆 按比赛日期制定计划</option>
+          </select>
+        </div>
+
+        <div id="deadline_weeks_box">
+          <label>截止周数（weeks）</label>
+          <input name="deadline_weeks" type="number" value="8" min="1" max="52">
+        </div>
+        <br>
+        <div id="race_date_box" style="display:none;">
+          <label>比赛日期（Race Date）</label>
+          <input name="race_date" type="date">
+          <div class="muted" style="margin-top:6px;">
+            系统会自动计算从今天到比赛日还有多少周，并据此生成计划。
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div id="weekly_km_box">
+          <label>目标周跑量（km/周）</label>
+          <input name="target_weekly_km" type="number" step="0.1" value="20" min="1">
+        </div>
+
+        <div id="distance_box" style="display:none;">
+          <label>目标距离（km）</label>
+          <input name="target_distance_km" type="number" step="0.1" value="10" min="1">
+        </div>
+
+        <div id="time_box" style="display:none;">
+          <label>目标 5K 时间</label>
+          <div class="row" style="grid-template-columns:1fr 1fr;">
+            <div>
+              <div class="muted">分钟</div>
+              <input name="target_5k_min" type="number" value="25" min="10" max="120">
+            </div>
+            <div>
+              <div class="muted">秒</div>
+              <input name="target_5k_sec" type="number" value="0" min="0" max="59">
+            </div>
+          </div>
+        </div>
+
+        <!-- 新增：比赛计划输入 -->
+        <div id="race_box" style="display:none;">
+          <label>比赛距离（km，必填）</label>
+          <input name="race_distance_km" type="number" step="0.1" value="10" min="1">
+          <div class="muted" style="margin-top:8px;">
+            可选：如果你想加“目标时间”，在下面填写（不填也能生成计划）。
+          </div>
+          <div class="row" style="grid-template-columns:1fr 1fr; margin-top:8px;">
+            <div>
+              <div class="muted">目标时间（分钟，可选）</div>
+              <input name="race_target_min" type="number" placeholder="可不填">
+            </div>
+            <div>
+              <div class="muted">目标时间（秒，可选）</div>
+              <input name="race_target_sec" type="number" min="0" max="59" placeholder="可不填">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label>目标备注（可选）</label>
+          <input name="goal_note" placeholder="例如：备赛、减脂、恢复、提高耐力…">
+        </div>
+      </div>
+
+      <div class="card" id="current_5k_card">
+        <div class="muted">如果涉及配速/时间目标，你也可以填当前 5K（用于可达性提示）：</div>
+        <div class="row" style="grid-template-columns:1fr 1fr;">
+          <div>
+            <div class="muted">当前 5K 分钟</div>
+            <input name="current_5k_min" type="number" placeholder="可不填">
+          </div>
+          <div>
+            <div class="muted">当前 5K 秒</div>
+            <input name="current_5k_sec" type="number" placeholder="可不填">
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+    <div class="card">
+      <h4 style="margin-top:0;">C. 偏好</h4>
+      <div class="row">
+        <div>
+          <label><input type="checkbox" name="dislike_long_intervals"> 我不喜欢长间歇（例如 4min×4）</label>
+          <div class="muted">勾选后，质量课更偏向短间歇。</div>
+        </div>
+        <div>
+          <label>短间歇偏好时长（秒）</label>
+          <input name="preferred_interval_seconds" type="number" value="15" min="10" max="180">
+        </div>
+        <div>
+          <label>长跑日</label>
+          <select name="long_run_day">
+            {% for d in DAYS %}
+              <option value="{{d}}" {% if d=="Sun" %}selected{% endif %}>{{d}}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">D. 恢复与时间约束（可选）</h4>
+      <div class="muted">睡眠、压力与单次时长、是否接受拆分、每周可用时间段。</div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label>昨日睡眠时长（小时）</label>
+          <input name="sleep_hours" type="number" step="0.1" min="0" max="24" placeholder="如 7"
+                 value="{{ today_recovery.sleep_hours or '' }}">
+        </div>
+        <div>
+          <label>睡眠质量（1-5）</label>
+          <input name="sleep_quality" type="number" min="1" max="5" placeholder="1-5"
+                 value="{{ today_recovery.sleep_quality or '' }}">
+        </div>
+        <div>
+          <label>压力水平（1-5）</label>
+          <input name="stress_level" type="number" min="1" max="5" placeholder="1-5"
+                 value="{{ today_recovery.stress_level or '' }}">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>身份类型</label>
+          <select name="identity_type">
+            <option value="">未选</option>
+            <option value="student" {% if constraints.identity_type == 'student' %}selected{% endif %}>学生</option>
+            <option value="employed" {% if constraints.identity_type == 'employed' %}selected{% endif %}>在职</option>
+            <option value="flexible" {% if constraints.identity_type == 'flexible' %}selected{% endif %}>弹性</option>
+          </select>
+        </div>
+        <div>
+          <label><input type="checkbox" name="allow_split" {% if constraints.allow_split %}checked{% endif %}> 接受拆分训练（如 2×20 分钟）</label>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>每周可用时间段（至少一条）</label>
+          <div class="row" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div>
+              <div class="muted">星期</div>
+              <select name="avail_weekday">
+                <option value="0" {% if availability_windows and availability_windows[0].weekday == 0 %}selected{% endif %}>周一</option>
+                <option value="1" {% if availability_windows and availability_windows[0].weekday == 1 %}selected{% endif %}>周二</option>
+                <option value="2" {% if availability_windows and availability_windows[0].weekday == 2 %}selected{% endif %}>周三</option>
+                <option value="3" {% if availability_windows and availability_windows[0].weekday == 3 %}selected{% endif %}>周四</option>
+                <option value="4" {% if availability_windows and availability_windows[0].weekday == 4 %}selected{% endif %}>周五</option>
+                <option value="5" {% if availability_windows and availability_windows[0].weekday == 5 %}selected{% endif %}>周六</option>
+                <option value="6" {% if availability_windows and availability_windows[0].weekday == 6 %}selected{% endif %}>周日</option>
+              </select>
+            </div>
+            <div>
+              <div class="muted">开始时间</div>
+              <input name="avail_start_time" type="time" value="{{ availability_windows[0].start_time if availability_windows else '' }}" placeholder="09:00">
+            </div>
+            <div>
+              <div class="muted">结束时间</div>
+              <input name="avail_end_time" type="time" value="{{ availability_windows[0].end_time if availability_windows else '' }}" placeholder="10:00">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-top:0;">E. 手表心率数据（可选）</h4>
+      <div class="muted">
+        推荐优先填写 <b>LTHR（阈值心率）</b>；没有就填 HRmax + HRrest；只填 HRmax 也可以但更粗略。
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label>最大心率 HRmax（bpm，可选）</label>
+          <input name="hr_max" type="number" min="80" max="240" placeholder="例如 190">
+        </div>
+        <div>
+          <label>静息心率 HRrest（bpm，可选）</label>
+          <input name="hr_rest" type="number" min="30" max="120" placeholder="例如 55">
+        </div>
+        <div>
+          <label>阈值心率 LTHR（bpm，可选）</label>
+          <input name="hr_lthr" type="number" min="80" max="220" placeholder="例如 170">
+        </div>
+        <div class="muted" style="align-self:end;">
+          填了心率后，课表会显示：Z2/Z4/Z5 对应的目标 bpm 区间。
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" type="submit">✨ 创建新课表</button>
+    <a class="btn secondary" href="{{ url_for('generate_plan') }}">（如果已填过）直接生成</a>
+  </form>
+</div>
+
+<script>
+  const sel = document.getElementById("goal_type");
+  const wk = document.getElementById("weekly_km_box");
+  const ds = document.getElementById("distance_box");
+  const tm = document.getElementById("time_box");
+  const race = document.getElementById("race_box");
+  const current5kCard = document.getElementById("current_5k_card");
+  const deadlineWeeksBox = document.getElementById("deadline_weeks_box");
+  const raceDateBox = document.getElementById("race_date_box");
+
+  function refresh() {
+    const v = sel.value;
+
+    wk.style.display = (v === "weekly_km") ? "" : "none";
+    ds.style.display = (v === "distance_event") ? "" : "none";
+    tm.style.display = (v === "time_5k") ? "" : "none";
+    race.style.display = (v === "race_plan") ? "" : "none";
+    current5kCard.style.display = (v === "time_5k") ? "" : "none";
+    
+    deadlineWeeksBox.style.display = (v === "race_plan") ? "none" : "";
+    raceDateBox.style.display = (v === "race_plan") ? "" : "none";
+  }
+  sel.addEventListener("change", refresh);
+  refresh();
+</script>
+{% endblock %}

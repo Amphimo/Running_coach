@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>智能跑步教练</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:24px;background:#fafafa;}
+    .container{max-width:1100px;margin:0 auto;}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+    .btn{display:inline-block;padding:10px 14px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;text-decoration:none;}
+    .btn.secondary{background:#fff;color:#111;border-color:#bbb;}
+    .card{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:16px;margin:12px 0;}
+    .muted{color:#666;font-size:13px;}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    @media(max-width:900px){.row{grid-template-columns:1fr;}}
+    label{display:block;font-size:14px;margin-bottom:6px;}
+    input,select,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #ccc;box-sizing:border-box;}
+    .flash{background:#fff6d6;border:1px solid #f0d27a;padding:10px 12px;border-radius:12px;}
+    /* Calendar */
+    table.cal{width:100%;border-collapse:collapse;table-layout:fixed;}
+    .cal th,.cal td{border:1px solid #eee;vertical-align:top;padding:8px;height:110px;}
+    .cal th{background:#f5f5f5;font-weight:600;}
+    .daynum{font-size:12px;color:#777;}
+    .dim{opacity:.35;}
+    .tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid #ddd;border-radius:999px;margin:4px 0;}
+    .witem{margin-top:4px;font-size:12px;line-height:1.35;}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top">
+    <h2 style="margin:0;">🏃 智能跑步教练</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn secondary" href="{{ url_for('view_plans') }}">📚 我的课表</a>
+      <a class="btn secondary" href="{{ url_for('index') }}">➕ 新建课表</a>
+      <a class="btn secondary" href="{{ url_for('view_plan') }}">📅 当前计划</a>
+      <a class="btn secondary" href="#feedback">💬 反馈</a>
+      <a class="btn secondary" href="{{ url_for('reset') }}">🗑️ 清空</a>
+    </div>
+  </div>
+  
+  <!-- REMOVE START: 已移除用户类型选择功能（level 概念），后续将用 preferences.strategy 替代 -->
+  <!-- REMOVE END -->
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card flash">
+        {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+  <!-- 统一反馈窗口 -->
+  <div id="feedback" class="card" style="margin-top:24px;display:none;">
+    <h3 style="margin-top:0;">📝 训练反馈</h3>
+    <div class="row">
+      <div>
+        <label>今天的训练感受（RPE）</label>
+        <select id="rpe_select">
+          <option value="1">1 - 非常轻松</option>
+          <option value="2">2 - 轻松</option>
+          <option value="3">3 - 比较轻松</option>
+          <option value="4">4 - 适中</option>
+          <option value="5">5 - 稍微吃力</option>
+          <option value="6">6 - 吃力</option>
+          <option value="7">7 - 很吃力</option>
+          <option value="8">8 - 非常吃力</option>
+          <option value="9">9 - 几乎力竭</option>
+          <option value="10">10 - 完全力竭</option>
+        </select>
+      </div>
+      <div>
+        <label>是否有不适或受伤</label>
+        <select id="injury_select">
+          <option value="none">没有</option>
+          <option value="slight">轻微不适</option>
+          <option value="moderate">中等不适</option>
+          <option value="severe">严重不适或受伤</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label>其他反馈（可选）</label>
+      <textarea id="feedback_text" placeholder="请描述您的训练感受、遇到的问题或建议..." rows="3"></textarea>
+    </div>
+    <button class="btn" style="margin-top:12px;" onclick="submitFeedback();">提交反馈</button>
+  </div>
+
+  <script>
+    // REMOVE START: 已移除 setUserLevel 函数（不再使用 level 概念）
+    // REMOVE END
+
+    // 反馈窗口显示/隐藏
+    document.addEventListener('DOMContentLoaded', function() {
+      const feedbackLink = document.querySelector('a[href="#feedback"]');
+      const feedbackDiv = document.getElementById('feedback');
+      
+      if (feedbackLink && feedbackDiv) {
+        feedbackLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          feedbackDiv.style.display = feedbackDiv.style.display === 'none' ? 'block' : 'none';
+        });
+      }
+    });
+
+    // 提交反馈功能
+    function submitFeedback() {
+      const rpe = document.getElementById('rpe_select').value;
+      const injury = document.getElementById('injury_select').value;
+      const text = document.getElementById('feedback_text').value;
+      
+      fetch('/submit_feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ rpe, injury, text })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('反馈已提交，感谢您的参与！');
+          document.getElementById('feedback_text').value = '';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

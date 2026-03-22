@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .plan-active { border: 2px solid #4CAF50; }
+</style>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h3 style="margin: 0;">📚 我的课表</h3>
+    <a class="btn" href="{{ url_for('index') }}">+ 创建新课表</a>
+  </div>
+  
+  <div class="muted" style="margin-bottom: 16px;">
+    你可以同时保存多个不同目标的训练计划。系统会智能检测冲突，避免目标重复。
+  </div>
+
+  {% if plans %}
+    <div style="display: grid; gap: 12px;">
+      {% for plan in plans %}
+        <div class="card{% if plan.is_active %} plan-active{% endif %}" style="position: relative;">
+          <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px;">
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <h4 style="margin: 0;">{{ plan.plan_name }}</h4>
+                {% if plan.is_active %}
+                  <span style="background: #4CAF50; color: white; padding: 2px 8px; border-radius: 999px; font-size: 12px;">
+                    当前活跃
+                  </span>
+                {% endif %}
+              </div>
+              
+              <div class="muted" style="font-size: 13px; line-height: 1.6;">
+                <div>
+                  <strong>目标类型：</strong>
+                  {% if plan.goal_type == 'weekly_km' %}
+                    周跑量目标
+                  {% elif plan.goal_type == 'distance_event' %}
+                    距离目标
+                  {% elif plan.goal_type == 'time_5k' %}
+                    5K时间目标
+                  {% elif plan.goal_type == 'race_plan' %}
+                    赛事计划
+                  {% endif %}
+                </div>
+                
+                {% if plan.goal_value and plan.goal_value > 0 %}
+                <div>
+                  <strong>目标值：</strong>
+                  {% if plan.goal_type == 'time_5k' %}
+                    {% set minutes = (plan.goal_value // 60)|int %}
+                    {% set seconds = (plan.goal_value % 60)|int %}
+                    {{ minutes }}:{{ '%02d' % seconds }}
+                  {% else %}
+                    {{ plan.goal_value }} {{ plan.goal_unit or '' }}
+                  {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if plan.deadline_weeks %}
+                <div>
+                  <strong>计划周数：</strong>{{ plan.deadline_weeks }} 周
+                </div>
+                {% endif %}
+                
+                {% if plan.race_date %}
+                <div>
+                  <strong>比赛日期：</strong>{{ plan.race_date }}
+                </div>
+                {% endif %}
+                
+                <div>
+                  <strong>创建时间：</strong>{{ plan.created_at[:10] }}
+                </div>
+              </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <a class="btn" href="{{ url_for('view_plan', plan_id=plan.plan_id) }}" 
+                 style="padding: 8px 12px; font-size: 13px;">
+                查看详情
+              </a>
+              
+              {% if not plan.is_active %}
+                <a class="btn secondary" href="{{ url_for('activate_plan', plan_id=plan.plan_id) }}"
+                   style="padding: 8px 12px; font-size: 13px;">
+                  切换为当前
+                </a>
+              {% endif %}
+              
+              <a class="btn secondary" href="{{ url_for('delete_plan_route', plan_id=plan.plan_id) }}"
+                 onclick="return confirm('确定要删除这个课表吗？删除后无法恢复。')"
+                 style="padding: 8px 12px; font-size: 13px; background: #ffebee; color: #c62828; border-color: #ef5350;">
+                删除
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 60px 20px;">
+      <div style="font-size: 64px; margin-bottom: 16px;">📋</div>
+      <h3 style="color: #666; margin-bottom: 8px;">还没有创建任何课表</h3>
+      <div style="color: #999; margin-bottom: 24px; font-size: 14px;">
+        创建你的第一个训练计划，开始科学训练之旅
+      </div>
+      <a class="btn" href="{{ url_for('index') }}" style="font-size: 16px; padding: 12px 24px;">
+        ✨ 创建第一个课表
+      </a>
+    </div>
+    
+    <div class="card" style="background: #f5f5f5; margin-top: 20px;">
+      <h4 style="margin-top: 0;">💡 什么是训练课表？</h4>
+      <div class="muted" style="line-height: 1.8;">
+        训练课表是根据你的目标（如5K竞速、月跑量、赛事备战等）自动生成的个性化训练计划。
+        你可以：
+        <ul style="margin: 8px 0; padding-left: 20px;">
+          <li>同时创建多个不同目标的课表</li>
+          <li>查看每天的详细训练内容和心率区间</li>
+          <li>记录训练反馈，系统会自动调整计划</li>
+          <li>切换不同课表，灵活管理训练</li>
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card" style="background: #f5f5f5;">
+  <h4 style="margin-top: 0;">💡 课表管理说明</h4>
+  <div class="muted" style="line-height: 1.8;">
+    <strong>可以同时保存的课表：</strong>
+    <ul style="margin: 8px 0;">
+      <li><strong>不同类型的目标：</strong>5K竞速 + 10K竞速（✅ 可以共存）</li>
+      <li><strong>不同距离的赛事：</strong>半马（2026-03-15）+ 全马（2026-05-20）（✅ 可以共存）</li>
+    </ul>
+    
+    <strong>会被自动拒绝的冲突：</strong>
+    <ul style="margin: 8px 0;">
+      <li><strong>相同类型但被包含：</strong>周跑量20km + 周跑量30km（❌ 冲突，30km已包含20km）</li>
+      <li><strong>相同距离目标：</strong>10K目标 + 10K目标（❌ 冲突，重复）</li>
+      <li><strong>相同日期相同距离赛事：</strong>半马（2026-03-15）+ 半马（2026-03-15）（❌ 冲突）</li>
+    </ul>
+    
+    <div style="margin-top: 12px;">
+      <strong>提示：</strong>如果检测到冲突，系统会提示你先删除旧课表，再创建新课表。
+    </div>
+  </div>
+</div>
+
+{% endblock %}

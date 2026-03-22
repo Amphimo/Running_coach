@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h3 style="margin-top:0;">{{ profile.name }} 的训练计划（日历）</h3>
+  <a class="btn secondary" href="{{ url_for('export_ics') }}">导出 ICS（日历）</a>
+  <a class="btn secondary" href="{{ url_for('export_csv') }}">导出 CSV</a>
+  <div class="muted">
+    目标：{{ profile.goal.goal_type }} / {{ profile.goal.target_value }} {{ profile.goal.unit }}
+    {% if profile.goal.note %}（{{ profile.goal.note }}）{% endif %}
+    ｜周期：{{ plan.weeks }} 周｜开始：{{ plan.start_date }}
+  </div>
+  <div class="muted" style="margin-top:8px;">
+    训练将以「热身 / 主训练 / 放松」结构化展示；若填写 LTHR/HRmax/HRrest，会给出目标心率区间（bpm）。
+  </div>
+</div>
+
+<!-- ACWR负荷监控 -->
+{% if plan.weeks >= 4 %}
+<div class="card">
+  <h3 style="margin-top:0;">📊 训练负荷监控 (ACWR)</h3>
+  <div class="row">
+    <div>
+      <strong>ACWR（急性/慢性负荷比）:</strong> {{ "%.2f"|format(acwr_data['acwr']) }}
+      {% if acwr_data['acwr'] < 0.8 %}
+        <span style="color: blue;">（负荷不足）</span>
+      {% elif acwr_data['acwr'] >= 0.8 and acwr_data['acwr'] <= 1.3 %}
+        <span style="color: green;">（负荷合理）</span>
+      {% elif acwr_data['acwr'] > 1.3 and acwr_data['acwr'] <= 1.5 %}
+        <span style="color: orange;">（负荷偏高）</span>
+      {% else %}
+        <span style="color: red;">（负荷过高，有受伤风险）</span>
+      {% endif %}
+    </div>
+    <div>
+      <strong>急性负荷（近1周）:</strong> {{ "%.1f"|format(acwr_data['acute']) }} km
+    </div>
+    <div>
+      <strong>慢性负荷（近4周平均）:</strong> {{ "%.1f"|format(acwr_data['chronic']) }} km
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- REMOVE START: 已移除小白跑者建议区块（不再使用 level 概念，后续将用 preferences.strategy 替代） -->
+<!-- REMOVE END -->
+
+<!-- === ADD START: 本周统计卡片 === -->
+<div class="card">
+  <h3 style="margin-top:0;">📈 本周训练统计</h3>
+  <div class="row">
+    <div>
+      <strong>完成率:</strong> {{ "%.0f"|format(current_week_stats['completion_rate'] * 100) }}%
+      {% if current_week_stats['completion_rate'] >= 0.8 %}
+        <span style="color:green;">
+          ({{ current_week_stats['completed_sessions'] }}/{{ current_week_stats['planned_sessions'] }})
+        </span>
+      {% elif current_week_stats['completion_rate'] >= 0.6 %}
+        <span style="color:orange;">
+          ({{ current_week_stats['completed_sessions'] }}/{{ current_week_stats['planned_sessions'] }})
+        </span>
+      {% else %}
+        <span style="color:red;">
+          ({{ current_week_stats['completed_sessions'] }}/{{ current_week_stats['planned_sessions'] }})
+        </span>
+      {% endif %}
+    </div>
+    <div>
+      <strong>内部负荷 (sRPE):</strong> 
+      {% if current_week_stats['total_load'] > 0 %}
+        {{ "%.0f"|format(current_week_stats['total_load']) }}
+      {% else %}
+        <span class="muted">暂无数据</span>
+      {% endif %}
+    </div>
+    <div>
+      <strong>总时长:</strong> 
+      {% if current_week_stats['total_duration_min'] > 0 %}
+        {{ "%.0f"|format(current_week_stats['total_duration_min']) }} 分钟
+      {% else %}
+        <span class="muted">暂无数据</span>
+      {% endif %}
+    </div>
+    <div>
+      <strong>总距离:</strong> 
+      {% if current_week_stats['total_distance_km'] %}
+        {{ "%.1f"|format(current_week_stats['total_distance_km']) }} km
+      {% else %}
+        <span class="muted">暂无数据</span>
+      {% endif %}
+    </div>
+    {% if current_week_stats['avg_pain_score'] is not none %}
+    <div>
+      <strong>平均疼痛:</strong> 
+      {% if current_week_stats['avg_pain_score'] >= 5 %}
+        <span style="color:red;">
+          {{ "%.1f"|format(current_week_stats['avg_pain_score']) }}/10
+        </span>
+      {% elif current_week_stats['avg_pain_score'] >= 3 %}
+        <span style="color:orange;">
+          {{ "%.1f"|format(current_week_stats['avg_pain_score']) }}/10
+        </span>
+      {% else %}
+        <span style="color:gray;">
+          {{ "%.1f"|format(current_week_stats['avg_pain_score']) }}/10
+        </span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+<!-- === ADD END === -->
+
+{% for m in months %}
+  <div class="card">
+    <h3 style="margin-top:0;">{{ m.year }} 年 {{ m.month }} 月</h3>
+
+    <table class="cal">
+      <tr>
+        <th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th>
+      </tr>
+
+      {% for week in m.weeks %}
+        <tr>
+          {% for cell in week %}
+            <td class="{% if not cell.in_month %}dim{% endif %}">
+              <div class="daynum">{{ cell.date.day }}</div>
+
+              {% for w_dict in cell.workouts %}
+                {% set w = w_dict.workout %}
+                {% set log = w_dict.log %}
+                <div class="workout" {% if w.workout_id %}data-workout-id="{{ w.workout_id }}"{% endif %}>
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    {% if log %}
+                      {% if log.status == 'completed' %}
+                        <span style="font-size:14px;color:#0a0;" title="已完成">&#10003;</span>
+                      {% elif log.status == 'missed' or log.status == 'skipped' %}
+                        <span style="font-size:14px;color:#c00;" title="未练/跳过">&#10007;</span>
+                      {% elif log.status == 'partial' %}
+                        <span style="font-size:14px;color:#c60;" title="部分完成">&#9675;</span>
+                      {% else %}
+                        <span style="font-size:14px;opacity:0.5;" title="其他">&#183;</span>
+                      {% endif %}
+                    {% else %}
+                      <span style="font-size:14px;opacity:0.35;" title="仅计划">&#9711;</span>
+                    {% endif %}
+                    <div class="tag">{{ w.kind }}</div>
+                  </div>
+
+                  <div class="witem"><b>{{ "%.1f"|format(w.planned_km) }}km</b> / {{ w.planned_minutes }}min</div>
+
+                  {% if log and log.actual_json %}
+                    {% if log.actual_json.duration_min or log.actual_json.distance_km %}
+                      <div class="witem" style="color:#0066cc;font-size:11px;">
+                        实际：{% if log.actual_json.duration_min %}{{ "%.0f"|format(log.actual_json.duration_min) }}min{% endif %}{% if log.actual_json.duration_min and log.actual_json.distance_km %} / {% endif %}{% if log.actual_json.distance_km %}{{ "%.1f"|format(log.actual_json.distance_km) }}km{% endif %}
+                      </div>
+                    {% endif %}
+                  {% endif %}
+
+                  <div class="witem muted">{{ w.summary }}</div>
+
+                  {% if log %}
+                    <div class="witem" style="font-size:11px;margin-top:2px;">
+                      {% if log.rpe %}
+                        <span style="color:#666;">RPE {{ log.rpe }}</span>
+                      {% endif %}
+                      {% if log.pain_score is not none %}
+                        {% if log.pain_score >= 5 %}
+                          <span style="color:red;">
+                            pain {{ log.pain_score }}/10{% if log.pain_area %} ({{ log.pain_area }}){% endif %}
+                          </span>
+                        {% elif log.pain_score >= 3 %}
+                          <span style="color:orange;">
+                            pain {{ log.pain_score }}/10{% if log.pain_area %} ({{ log.pain_area }}){% endif %}
+                          </span>
+                        {% else %}
+                          <span style="color:gray;">
+                            pain {{ log.pain_score }}/10{% if log.pain_area %} ({{ log.pain_area }}){% endif %}
+                          </span>
+                        {% endif %}
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                  {% for s in w.segments %}
+                    <div class="witem" style="margin-top:6px;">
+                      <span style="color:#888;">&#8226;</span> <b>{{ s.title }}</b>
+                      {% if s.minutes %} &middot; {{ s.minutes }}min{% endif %}
+                      {% if s.reps and s.work_sec and s.rest_sec %}
+                        &middot; {{ s.reps }}&times;({{ s.work_sec }}s / {{ s.rest_sec }}s)
+                      {% endif %}
+                      {% if s.zone %} | {{ s.zone }}{% endif %}
+                      {% if s.hr %} | {{ s.hr }}{% endif %}
+                    </div>
+                    {% if s.note %}
+                      <div class="witem muted">{{ s.note }}</div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </table>
+
+  </div>
+{% endfor %}
+
+{% endblock %}

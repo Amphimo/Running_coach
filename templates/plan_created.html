@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card" style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+  <div style="font-size: 64px; margin-bottom: 16px;">🎉</div>
+  <h2 style="margin: 0 0 12px 0;">课表创建成功！</h2>
+  <div style="font-size: 18px; opacity: 0.95;">
+    「{{ plan_name }}」已成功创建并设为当前活跃课表
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">📋 接下来你可以：</h3>
+  
+  <div style="display: grid; gap: 16px; margin-top: 20px;">
+    <a href="{{ url_for('view_plan', plan_id=plan_id) }}" 
+       class="card" 
+       style="text-decoration: none; color: inherit; cursor: pointer; border: 2px solid #667eea; transition: all 0.2s;"
+       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(102,126,234,0.3)';"
+       onmouseout="this.style.transform=''; this.style.boxShadow='';">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="font-size: 48px;">📅</div>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #667eea;">查看训练日历</h4>
+          <div class="muted">查看详细的训练计划，了解每天的训练内容和目标</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('view_plans') }}" 
+       class="card" 
+       style="text-decoration: none; color: inherit; cursor: pointer; border: 2px solid #4CAF50; transition: all 0.2s;"
+       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(76,175,80,0.3)';"
+       onmouseout="this.style.transform=''; this.style.boxShadow='';">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="font-size: 48px;">📚</div>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #4CAF50;">查看所有课表</h4>
+          <div class="muted">管理你的所有训练课表，切换或删除课表</div>
+        </div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('index') }}" 
+       class="card" 
+       style="text-decoration: none; color: inherit; cursor: pointer; border: 2px solid #FF9800; transition: all 0.2s;"
+       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(255,152,0,0.3)';"
+       onmouseout="this.style.transform=''; this.style.boxShadow='';">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="font-size: 48px;">➕</div>
+        <div>
+          <h4 style="margin: 0 0 8px 0; color: #FF9800;">创建另一个课表</h4>
+          <div class="muted">为不同的训练目标创建更多课表（如5K、10K、月跑量等）</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card" style="background: #f5f5f5;">
+  <h4 style="margin-top: 0;">💡 温馨提示</h4>
+  <div class="muted" style="line-height: 1.8;">
+    <ul style="margin: 8px 0; padding-left: 20px;">
+      <li>你可以同时保存多个不同目标的训练课表</li>
+      <li>每次只能有一个活跃课表，训练反馈会记录到活跃课表中</li>
+      <li>在"我的课表"页面可以切换活跃课表或删除不需要的课表</li>
+      <li>系统会自动检测课表冲突，避免重复的训练目标</li>
+    </ul>
+  </div>
+</div>
+
+{% endblock %}
