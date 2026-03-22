@@ -1,3 +1,35 @@
-﻿*.md
-*.txt
+﻿# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database (user data)
+*.db
+coach.db
+database/coach.db
+
+# Temporary files
+*.tmp
+*.bak
+test_output*.txt
+
+# IDE
+.vscode/
+.idea/
+.qoder/
+
+# Except important documentation and config
+!requirements.txt
+!DEPENDENCIES.md
+!SETUP_GUIDE.md
+!QUICK_START.md
+!README.md
+!QUICK_REFERENCE.md
+!README_VDOT.md
+!VDOT_SYSTEM_DESIGN.md
+!VDOT_DELIVERY_SUMMARY.md
+!COMPLETE_DELIVERY.md
+!INTEGRATION_GUIDE.md
+!GOAL_DRIVEN_DESIGN.md
+!GOAL_DRIVEN_USAGE.md
 !设计模式与参数体系总结.md
