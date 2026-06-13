@@ -12,24 +12,37 @@ database/coach.db
 *.tmp
 *.bak
 test_output*.txt
+plan_v*.txt
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
 
 # IDE
 .vscode/
 .idea/
 .qoder/
 
-# Except important documentation and config
+# Claude session data
+.claude/
+
+# Design documents & outdated plans
+my_project_v4.md
+my_project_v5.md
+course_plan/
+docs/
+plans/
+project_introduction/
+testing/
+
+# Old root-level files (moved or removed)
+database_schema_vdot.sql
+db.py
+DEPENDENCIES.md
+running_plan*.csv
+test_*.py
+verify_*.py
+
+# Keep these
 !requirements.txt
-!DEPENDENCIES.md
-!SETUP_GUIDE.md
-!QUICK_START.md
 !README.md
-!QUICK_REFERENCE.md
-!README_VDOT.md
-!VDOT_SYSTEM_DESIGN.md
-!VDOT_DELIVERY_SUMMARY.md
-!COMPLETE_DELIVERY.md
-!INTEGRATION_GUIDE.md
-!GOAL_DRIVEN_DESIGN.md
-!GOAL_DRIVEN_USAGE.md
-!设计模式与参数体系总结.md
