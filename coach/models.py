@@ -6,8 +6,15 @@ from typing import Any, Dict, List, Optional, Tuple
 import datetime as dt
 
 
+def format_pace(min_per_km: float) -> str:
+    """Format pace as M:SS/km string."""
+    total_sec = int(round(min_per_km * 60))
+    return f"{total_sec // 60}:{total_sec % 60:02d}/km"
+
+
 class WorkoutType(Enum):
     EASY_RUN = "easy_run"
+    AEROBIC_RUN = "aerobic_run"
     LSD = "lsd"
     RECOVERY_RUN = "recovery_run"
     TEMPO_RUN = "tempo_run"
@@ -20,6 +27,7 @@ class WorkoutType(Enum):
 
 WORKOUT_INTENSITY_MAP: Dict[WorkoutType, str] = {
     WorkoutType.EASY_RUN: "low",
+    WorkoutType.AEROBIC_RUN: "low_moderate",
     WorkoutType.LSD: "low",
     WorkoutType.RECOVERY_RUN: "low",
     WorkoutType.CROSS_TRAINING: "low",
@@ -32,6 +40,7 @@ WORKOUT_INTENSITY_MAP: Dict[WorkoutType, str] = {
 
 WORKOUT_DISPLAY_NAMES: Dict[str, str] = {
     WorkoutType.EASY_RUN.value: "轻松跑",
+    WorkoutType.AEROBIC_RUN.value: "有氧跑",
     WorkoutType.LSD.value: "LSD",
     WorkoutType.RECOVERY_RUN.value: "恢复跑",
     WorkoutType.TEMPO_RUN.value: "节奏跑",
@@ -65,6 +74,7 @@ LEGACY_KIND_MAP: Dict[str, WorkoutType] = {
 
 AUDIT_TYPE_MAP: Dict[str, str] = {
     WorkoutType.EASY_RUN.value: "easy",
+    WorkoutType.AEROBIC_RUN.value: "easy",
     WorkoutType.LSD.value: "long_run",
     WorkoutType.RECOVERY_RUN.value: "easy",
     WorkoutType.TEMPO_RUN.value: "threshold",
@@ -182,6 +192,7 @@ class WorkoutTypeConfig:
 
 DEFAULT_WORKOUT_CONFIGS: Dict[WorkoutType, WorkoutTypeConfig] = {
     WorkoutType.EASY_RUN: WorkoutTypeConfig(WorkoutType.EASY_RUN, "Z1-Z2", 0.8, "VDOT E配速 +20~40s/km", (25, 50), 8, 5, "3-4", "建立有氧基础"),
+    WorkoutType.AEROBIC_RUN: WorkoutTypeConfig(WorkoutType.AEROBIC_RUN, "Z2", 0.5, "VDOT E配速 +10~30s/km", (35, 70), 8, 5, "3-4", "补充有氧支撑容量，改善轻松跑与长距离间的结构连续性"),
     WorkoutType.LSD: WorkoutTypeConfig(WorkoutType.LSD, "Z2", 0.7, "VDOT E配速 +10~30s/km", (40, 120), 10, 8, "3-4", "提升耐力与脂代谢"),
     WorkoutType.RECOVERY_RUN: WorkoutTypeConfig(WorkoutType.RECOVERY_RUN, "Z1", 1.2, "VDOT E配速 +40~60s/km", (15, 30), 5, 5, "2-3", "恢复与促进血流"),
     WorkoutType.TEMPO_RUN: WorkoutTypeConfig(WorkoutType.TEMPO_RUN, "Z4", -0.3, "VDOT T配速 +/-5s/km", (30, 55), 10, 8, "7", "提升乳酸阈值"),
@@ -278,6 +289,7 @@ class Goal:
     deadline_weeks: int
     note: str = ""
     target_distance_km: Optional[float] = None
+    performance_focus: Optional[bool] = None
 
 
 @dataclass
@@ -368,6 +380,7 @@ class Workout:
     warmup_minutes: int = 0                # 热身时长
     main_minutes: int = 0                  # 主跑时长（实际跑步时间）
     cooldown_minutes: int = 0              # 放松时长
+    target_pace_min_per_km: Optional[float] = None  # 目标配速（min/km）
 
     def __post_init__(self) -> None:
         self.kind = normalize_workout_kind(self.kind)
@@ -393,6 +406,8 @@ class Workout:
             "main_minutes": int(self.main_minutes),
             "cooldown_minutes": int(self.cooldown_minutes),
         }
+        if self.target_pace_min_per_km is not None:
+            result["target_pace_min_per_km"] = round(self.target_pace_min_per_km, 2)
         if self.workout_id is not None:
             result["workout_id"] = self.workout_id
         if self.intensity_hint is not None:
@@ -414,6 +429,7 @@ class Workout:
             warmup_minutes=int(_as_float(d.get("warmup_minutes"), 0.0)),
             main_minutes=int(_as_float(d.get("main_minutes"), 0.0)),
             cooldown_minutes=int(_as_float(d.get("cooldown_minutes"), 0.0)),
+            target_pace_min_per_km=_as_float(d.get("target_pace_min_per_km"), 0.0) or None,
         )
 
     @property
@@ -433,15 +449,20 @@ class Workout:
         if self.planned_km <= 0 or self.main_minutes <= 0:
             return 0.0
         return self.main_minutes / self.planned_km
-    
+
+    @property
+    def pace_display(self) -> str:
+        if self.target_pace_min_per_km is None:
+            return ""
+        return format_pace(self.target_pace_min_per_km)
+
     @property
     def actual_pace_formatted(self) -> str:
         """格式化的主跑配速（分:秒/km）"""
         pace_min_per_km = self.actual_pace_min_per_km
         if pace_min_per_km <= 0:
             return "N/A"
-        total_sec = int(round(pace_min_per_km * 60))
-        return f"{total_sec // 60}:{total_sec % 60:02d}/km"
+        return format_pace(pace_min_per_km)
 
 
 @dataclass

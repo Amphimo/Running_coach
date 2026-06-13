@@ -1,149 +1,301 @@
 {% extends "base.html" %}
 {% block content %}
 <style>
-  .plan-active { border: 2px solid #4CAF50; }
+  .plans-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .plans-header h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .plans-desc {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .plan-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 12px;
+    transition: all var(--transition);
+    box-shadow: var(--shadow-sm);
+  }
+  .plan-card:hover { box-shadow: var(--shadow-md); }
+  .plan-card.active {
+    border-color: var(--success);
+    background: linear-gradient(135deg, var(--success-light) 0%, var(--surface) 100%);
+  }
+  .plan-card .plan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .plan-card .plan-info { flex: 1; }
+  .plan-card .plan-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .plan-card .active-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--success);
+    color: white;
+  }
+  .plan-card .active-badge svg {
+    width: 12px;
+    height: 12px;
+  }
+  .plan-card .plan-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 6px;
+  }
+  .plan-card .meta-item {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .plan-card .meta-item strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .plan-card .plan-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .plan-card .plan-actions .btn,
+  .plan-card .plan-actions a.btn {
+    padding: 7px 14px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 64px 24px;
+  }
+  .empty-state .empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    border: 1px solid var(--border-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    color: var(--text-tertiary);
+  }
+  .empty-state .empty-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .empty-state h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .empty-state p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+  .info-card {
+    background: var(--bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .info-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .info-card .info-group {
+    margin-bottom: 12px;
+  }
+  .info-card .info-group:last-child { margin-bottom: 0; }
+  .info-card .info-group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .info-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .info-card li {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    padding: 3px 0 3px 16px;
+    position: relative;
+    line-height: 1.6;
+  }
+  .info-card li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+  }
+  .info-card li.allow::before { background: var(--success); }
+  .info-card li.deny::before { background: var(--danger); }
+  @media (max-width: 760px) {
+    .plan-card .plan-top { flex-direction: column; }
+    .plan-card .plan-actions {
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
 </style>
 
-<div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-    <h3 style="margin: 0;">📚 我的课表</h3>
-    <a class="btn" href="{{ url_for('index') }}">+ 创建新课表</a>
-  </div>
-  
-  <div class="muted" style="margin-bottom: 16px;">
-    你可以同时保存多个不同目标的训练计划。系统会智能检测冲突，避免目标重复。
-  </div>
-
-  {% if plans %}
-    <div style="display: grid; gap: 12px;">
-      {% for plan in plans %}
-        <div class="card{% if plan.is_active %} plan-active{% endif %}" style="position: relative;">
-          <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px;">
-            <div style="flex: 1;">
-              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <h4 style="margin: 0;">{{ plan.plan_name }}</h4>
-                {% if plan.is_active %}
-                  <span style="background: #4CAF50; color: white; padding: 2px 8px; border-radius: 999px; font-size: 12px;">
-                    当前活跃
-                  </span>
-                {% endif %}
-              </div>
-              
-              <div class="muted" style="font-size: 13px; line-height: 1.6;">
-                <div>
-                  <strong>目标类型：</strong>
-                  {% if plan.goal_type == 'weekly_km' %}
-                    周跑量目标
-                  {% elif plan.goal_type == 'distance_event' %}
-                    距离目标
-                  {% elif plan.goal_type == 'time_5k' %}
-                    5K时间目标
-                  {% elif plan.goal_type == 'race_plan' %}
-                    赛事计划
-                  {% endif %}
-                </div>
-                
-                {% if plan.goal_value and plan.goal_value > 0 %}
-                <div>
-                  <strong>目标值：</strong>
-                  {% if plan.goal_type == 'time_5k' %}
-                    {% set minutes = (plan.goal_value // 60)|int %}
-                    {% set seconds = (plan.goal_value % 60)|int %}
-                    {{ minutes }}:{{ '%02d' % seconds }}
-                  {% else %}
-                    {{ plan.goal_value }} {{ plan.goal_unit or '' }}
-                  {% endif %}
-                </div>
-                {% endif %}
-                
-                {% if plan.deadline_weeks %}
-                <div>
-                  <strong>计划周数：</strong>{{ plan.deadline_weeks }} 周
-                </div>
-                {% endif %}
-                
-                {% if plan.race_date %}
-                <div>
-                  <strong>比赛日期：</strong>{{ plan.race_date }}
-                </div>
-                {% endif %}
-                
-                <div>
-                  <strong>创建时间：</strong>{{ plan.created_at[:10] }}
-                </div>
-              </div>
-            </div>
-            
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-              <a class="btn" href="{{ url_for('view_plan', plan_id=plan.plan_id) }}" 
-                 style="padding: 8px 12px; font-size: 13px;">
-                查看详情
-              </a>
-              
-              {% if not plan.is_active %}
-                <a class="btn secondary" href="{{ url_for('activate_plan', plan_id=plan.plan_id) }}"
-                   style="padding: 8px 12px; font-size: 13px;">
-                  切换为当前
-                </a>
-              {% endif %}
-              
-              <a class="btn secondary" href="{{ url_for('delete_plan_route', plan_id=plan.plan_id) }}"
-                 onclick="return confirm('确定要删除这个课表吗？删除后无法恢复。')"
-                 style="padding: 8px 12px; font-size: 13px; background: #ffebee; color: #c62828; border-color: #ef5350;">
-                删除
-              </a>
-            </div>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div style="text-align: center; padding: 60px 20px;">
-      <div style="font-size: 64px; margin-bottom: 16px;">📋</div>
-      <h3 style="color: #666; margin-bottom: 8px;">还没有创建任何课表</h3>
-      <div style="color: #999; margin-bottom: 24px; font-size: 14px;">
-        创建你的第一个训练计划，开始科学训练之旅
-      </div>
-      <a class="btn" href="{{ url_for('index') }}" style="font-size: 16px; padding: 12px 24px;">
-        ✨ 创建第一个课表
-      </a>
-    </div>
-    
-    <div class="card" style="background: #f5f5f5; margin-top: 20px;">
-      <h4 style="margin-top: 0;">💡 什么是训练课表？</h4>
-      <div class="muted" style="line-height: 1.8;">
-        训练课表是根据你的目标（如5K竞速、月跑量、赛事备战等）自动生成的个性化训练计划。
-        你可以：
-        <ul style="margin: 8px 0; padding-left: 20px;">
-          <li>同时创建多个不同目标的课表</li>
-          <li>查看每天的详细训练内容和心率区间</li>
-          <li>记录训练反馈，系统会自动调整计划</li>
-          <li>切换不同课表，灵活管理训练</li>
-        </ul>
-      </div>
-    </div>
-  {% endif %}
+<div class="plans-header">
+  <h2>我的课表</h2>
+  <a class="btn" href="{{ url_for('index') }}" style="padding:8px 16px;font-size:13px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    新建课表
+  </a>
 </div>
 
-<div class="card" style="background: #f5f5f5;">
-  <h4 style="margin-top: 0;">💡 课表管理说明</h4>
-  <div class="muted" style="line-height: 1.8;">
-    <strong>可以同时保存的课表：</strong>
-    <ul style="margin: 8px 0;">
-      <li><strong>不同类型的目标：</strong>5K竞速 + 10K竞速（✅ 可以共存）</li>
-      <li><strong>不同距离的赛事：</strong>半马（2026-03-15）+ 全马（2026-05-20）（✅ 可以共存）</li>
-    </ul>
-    
-    <strong>会被自动拒绝的冲突：</strong>
-    <ul style="margin: 8px 0;">
-      <li><strong>相同类型但被包含：</strong>周跑量20km + 周跑量30km（❌ 冲突，30km已包含20km）</li>
-      <li><strong>相同距离目标：</strong>10K目标 + 10K目标（❌ 冲突，重复）</li>
-      <li><strong>相同日期相同距离赛事：</strong>半马（2026-03-15）+ 半马（2026-03-15）（❌ 冲突）</li>
-    </ul>
-    
-    <div style="margin-top: 12px;">
-      <strong>提示：</strong>如果检测到冲突，系统会提示你先删除旧课表，再创建新课表。
+<div class="plans-desc">你可以同时保存多个不同目标的训练计划。系统会检测冲突，避免目标重复。</div>
+
+{% if plans %}
+  <div>
+    {% for plan in plans %}
+      <div class="plan-card{% if plan.is_active %} active{% endif %}">
+        <div class="plan-top">
+          <div class="plan-info">
+            <div class="plan-name">
+              {{ plan.plan_name }}
+              {% if plan.is_active %}
+                <span class="active-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  当前活跃
+                </span>
+              {% endif %}
+            </div>
+            <div class="plan-meta">
+              <div class="meta-item">
+                <strong>目标类型：</strong>
+                {% if plan.goal_type == 'weekly_km' %}周跑量目标
+                {% elif plan.goal_type == 'distance_event' %}距离目标
+                {% elif plan.goal_type == 'time_5k' %}5K 时间目标
+                {% elif plan.goal_type == 'race_plan' %}赛事计划
+                {% else %}{{ plan.goal_type }}
+                {% endif %}
+              </div>
+              {% if plan.goal_value and plan.goal_value > 0 %}
+              <div class="meta-item">
+                <strong>目标值：</strong>
+                {% if plan.goal_unit == 'sec' %}
+                  {% set total_seconds = plan.goal_value|int %}
+                  {% set hours = (total_seconds // 3600)|int %}
+                  {% set minutes = ((total_seconds % 3600) // 60)|int %}
+                  {% set seconds = (total_seconds % 60)|int %}
+                  {% if hours > 0 %}
+                    {{ hours }}:{{ '%02d' % minutes }}:{{ '%02d' % seconds }}
+                  {% else %}
+                    {{ minutes }}:{{ '%02d' % seconds }}
+                  {% endif %}
+                {% else %}
+                  {{ plan.goal_value }} {{ plan.goal_unit or '' }}
+                {% endif %}
+              </div>
+              {% endif %}
+              {% if plan.deadline_weeks %}
+              <div class="meta-item"><strong>计划周数：</strong>{{ plan.deadline_weeks }} 周</div>
+              {% endif %}
+              {% if plan.race_date %}
+              <div class="meta-item"><strong>比赛日期：</strong>{{ plan.race_date }}</div>
+              {% endif %}
+              <div class="meta-item"><strong>创建时间：</strong>{{ plan.created_at[:10] }}</div>
+            </div>
+          </div>
+
+          <div class="plan-actions">
+            <a class="btn" href="{{ url_for('view_plan', plan_id=plan.plan_id) }}">查看详情</a>
+            <a class="btn secondary" href="{{ url_for('export_csv', plan_id=plan.plan_id) }}">导出 CSV</a>
+            <a class="btn secondary" href="{{ url_for('export_ics', plan_id=plan.plan_id) }}">导出日历</a>
+            {% if not plan.is_active %}
+              <a class="btn secondary" href="{{ url_for('activate_plan', plan_id=plan.plan_id) }}">切换为当前</a>
+            {% endif %}
+            <a class="btn danger" href="{{ url_for('delete_plan_route', plan_id=plan.plan_id) }}"
+               onclick="return confirm('确定要删除这个课表吗？删除后无法恢复。')">删除</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
     </div>
+    <h3>还没有创建任何课表</h3>
+    <p>创建你的第一个训练计划，开始科学训练。</p>
+    <a class="btn" href="{{ url_for('index') }}" style="padding:10px 24px;">创建第一个课表</a>
+  </div>
+
+  <div class="info-card" style="margin-top:20px;">
+    <h4>什么是训练课表？</h4>
+    <p class="muted" style="margin-bottom:8px;">训练课表是根据你的目标自动生成的个性化训练计划。你可以：</p>
+    <ul>
+      <li>同时创建多个不同目标的课表</li>
+      <li>查看每天的训练内容和心率区间</li>
+      <li>记录训练反馈，系统会自动调整计划</li>
+      <li>切换不同课表，灵活管理训练</li>
+    </ul>
+  </div>
+{% endif %}
+
+<div class="info-card" style="margin-top:24px;">
+  <h4>课表管理说明</h4>
+  <div class="info-group">
+    <div class="info-group-title">可以同时保存的课表</div>
+    <ul>
+      <li class="allow">不同类型的目标：5K 竞速 + 10K 竞速</li>
+      <li class="allow">不同距离的赛事：半马 + 全马</li>
+    </ul>
+  </div>
+  <div class="info-group">
+    <div class="info-group-title">会被自动拒绝的冲突</div>
+    <ul>
+      <li class="deny">相同类型且目标重叠的课表</li>
+      <li class="deny">相同距离的重复目标</li>
+      <li class="deny">相同日期、相同距离的赛事计划</li>
+    </ul>
+  </div>
+  <div style="margin-top:10px;font-size:12px;color:var(--text-tertiary);">
+    如果检测到冲突，系统会提示你先删除旧课表，再创建新课表。
   </div>
 </div>
 

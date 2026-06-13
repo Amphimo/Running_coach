@@ -1,0 +1,32 @@
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a2a16;
+  letter-spacing: -0.01em;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e8f0e4;
+  margin-bottom: 14px;
+}
+
+.section-title .muted {
+  font-weight: 400;
+  color: #8a9a82;
+  font-size: 12px;
+}
+
+.hint {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #8a9a82;
+  line-height: 1.4;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}

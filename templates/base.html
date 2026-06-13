@@ -4,129 +4,471 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>智能跑步教练</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:24px;background:#fafafa;}
-    .container{max-width:1100px;margin:0 auto;}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-    .btn{display:inline-block;padding:10px 14px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;text-decoration:none;}
-    .btn.secondary{background:#fff;color:#111;border-color:#bbb;}
-    .card{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:16px;margin:12px 0;}
-    .muted{color:#666;font-size:13px;}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-    @media(max-width:900px){.row{grid-template-columns:1fr;}}
-    label{display:block;font-size:14px;margin-bottom:6px;}
-    input,select,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #ccc;box-sizing:border-box;}
-    .flash{background:#fff6d6;border:1px solid #f0d27a;padding:10px 12px;border-radius:12px;}
-    /* Calendar */
-    table.cal{width:100%;border-collapse:collapse;table-layout:fixed;}
-    .cal th,.cal td{border:1px solid #eee;vertical-align:top;padding:8px;height:110px;}
-    .cal th{background:#f5f5f5;font-weight:600;}
-    .daynum{font-size:12px;color:#777;}
-    .dim{opacity:.35;}
-    .tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid #ddd;border-radius:999px;margin:4px 0;}
-    .witem{margin-top:4px;font-size:12px;line-height:1.35;}
+    :root {
+      --bg: #FAFBFC;
+      --surface: #FFFFFF;
+      --border: #E8ECF0;
+      --border-light: #F0F2F5;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+      --text-tertiary: #9CA3AF;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-light: #EFF6FF;
+      --accent-subtle: #DBEAFE;
+      --success: #059669;
+      --success-light: #ECFDF5;
+      --warning: #D97706;
+      --warning-light: #FFFBEB;
+      --danger: #DC2626;
+      --danger-light: #FEF2F2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .top .logo {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .top .logo .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      font-family: var(--font-body);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: var(--border-light);
+    }
+
+    .nav-links a svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.7;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      line-height: 1.4;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn.secondary:hover {
+      background: var(--bg);
+      border-color: var(--text-tertiary);
+      box-shadow: none;
+    }
+
+    .btn.danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid transparent;
+    }
+
+    .btn.danger:hover {
+      background: #FEE2E2;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .card h5 {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      transition: all var(--transition);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    .flash {
+      background: var(--warning-light);
+      border: 1px solid #FDE68A;
+      color: #92400E;
+    }
+
+    table.cal {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .cal th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      padding: 8px 4px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cal td {
+      border: 1px solid var(--border-light);
+      vertical-align: top;
+      padding: 8px;
+      height: 120px;
+      transition: background var(--transition);
+    }
+
+    .cal td:hover { background: var(--bg); }
+
+    .daynum {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .dim { opacity: 0.3; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      margin: 2px 0;
+    }
+
+    .flash-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none; }
+    .mt-16 { margin-top: 16px; }
+
+    #feedback {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      padding: 24px;
+      margin: 32px auto 0;
+      max-width: 1080px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #feedback h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .top {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px 0;
+      }
+      .nav-links {
+        width: 100%;
+        overflow-x: auto;
+      }
+      .container { padding: 0 16px 32px; }
+      .card { padding: 20px; }
+      .cal td { height: 90px; padding: 6px; }
+    }
   </style>
+  {% block extra_css %}{% endblock %}
 </head>
 <body>
 <div class="container">
   <div class="top">
-    <h2 style="margin:0;">🏃 智能跑步教练</h2>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <a class="btn secondary" href="{{ url_for('view_plans') }}">📚 我的课表</a>
-      <a class="btn secondary" href="{{ url_for('index') }}">➕ 新建课表</a>
-      <a class="btn secondary" href="{{ url_for('view_plan') }}">📅 当前计划</a>
-      <a class="btn secondary" href="#feedback">💬 反馈</a>
-      <a class="btn secondary" href="{{ url_for('reset') }}">🗑️ 清空</a>
-    </div>
+    <a class="logo" href="{{ url_for('index') }}">
+      <span class="logo-icon">R</span>
+      智能跑步教练
+    </a>
+    <nav class="nav-links">
+      <a href="{{ url_for('view_plans') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        我的课表
+      </a>
+      <a href="{{ url_for('index') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        新建课表
+      </a>
+      <a href="{{ url_for('view_plan') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        当前计划
+      </a>
+      <a href="#feedback">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        反馈
+      </a>
+      <a href="{{ url_for('reset') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        清空
+      </a>
+    </nav>
   </div>
-  
-  <!-- REMOVE START: 已移除用户类型选择功能（level 概念），后续将用 preferences.strategy 替代 -->
-  <!-- REMOVE END -->
 
   {% with messages = get_flashed_messages() %}
     {% if messages %}
-      <div class="card flash">
-        {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+      <div class="card flash flash-bar">
+        <div>
+          {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+        </div>
+        {% if force_feasibility_action %}
+          <a class="btn" href="{{ url_for('generate_plan', force_feasibility=1) }}">仍然生成课表</a>
+        {% endif %}
       </div>
     {% endif %}
   {% endwith %}
 
   {% block content %}{% endblock %}
 </div>
-  <!-- 统一反馈窗口 -->
-  <div id="feedback" class="card" style="margin-top:24px;display:none;">
-    <h3 style="margin-top:0;">📝 训练反馈</h3>
-    <div class="row">
-      <div>
-        <label>今天的训练感受（RPE）</label>
-        <select id="rpe_select">
-          <option value="1">1 - 非常轻松</option>
-          <option value="2">2 - 轻松</option>
-          <option value="3">3 - 比较轻松</option>
-          <option value="4">4 - 适中</option>
-          <option value="5">5 - 稍微吃力</option>
-          <option value="6">6 - 吃力</option>
-          <option value="7">7 - 很吃力</option>
-          <option value="8">8 - 非常吃力</option>
-          <option value="9">9 - 几乎力竭</option>
-          <option value="10">10 - 完全力竭</option>
-        </select>
-      </div>
-      <div>
-        <label>是否有不适或受伤</label>
-        <select id="injury_select">
-          <option value="none">没有</option>
-          <option value="slight">轻微不适</option>
-          <option value="moderate">中等不适</option>
-          <option value="severe">严重不适或受伤</option>
-        </select>
-      </div>
+
+<div id="feedback" class="hidden">
+  <h3>训练反馈</h3>
+  <div class="row">
+    <div>
+      <label>今天的训练感受（RPE）</label>
+      <select id="rpe_select">
+        <option value="1">1 - 非常轻松</option>
+        <option value="2">2 - 轻松</option>
+        <option value="3">3 - 比较轻松</option>
+        <option value="4">4 - 适中</option>
+        <option value="5">5 - 稍微吃力</option>
+        <option value="6">6 - 吃力</option>
+        <option value="7">7 - 很吃力</option>
+        <option value="8">8 - 非常吃力</option>
+        <option value="9">9 - 接近极限</option>
+        <option value="10">10 - 完全极限</option>
+      </select>
     </div>
-    <div style="margin-top:12px;">
-      <label>其他反馈（可选）</label>
-      <textarea id="feedback_text" placeholder="请描述您的训练感受、遇到的问题或建议..." rows="3"></textarea>
+    <div>
+      <label>是否有不适或受伤</label>
+      <select id="injury_select">
+        <option value="none">没有</option>
+        <option value="slight">轻微不适</option>
+        <option value="moderate">中等不适</option>
+        <option value="severe">严重不适或受伤</option>
+      </select>
     </div>
-    <button class="btn" style="margin-top:12px;" onclick="submitFeedback();">提交反馈</button>
   </div>
+  <div class="mt-16">
+    <label>其他反馈（可选）</label>
+    <textarea id="feedback_text" placeholder="描述你的训练感受、遇到的问题或建议..." rows="3"></textarea>
+  </div>
+  <button class="btn mt-16" onclick="submitFeedback();">提交反馈</button>
+</div>
 
-  <script>
-    // REMOVE START: 已移除 setUserLevel 函数（不再使用 level 概念）
-    // REMOVE END
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const feedbackLink = document.querySelector('a[href="#feedback"]');
+    const feedbackDiv = document.getElementById('feedback');
 
-    // 反馈窗口显示/隐藏
-    document.addEventListener('DOMContentLoaded', function() {
-      const feedbackLink = document.querySelector('a[href="#feedback"]');
-      const feedbackDiv = document.getElementById('feedback');
-      
-      if (feedbackLink && feedbackDiv) {
-        feedbackLink.addEventListener('click', function(e) {
-          e.preventDefault();
-          feedbackDiv.style.display = feedbackDiv.style.display === 'none' ? 'block' : 'none';
-        });
-      }
-    });
-
-    // 提交反馈功能
-    function submitFeedback() {
-      const rpe = document.getElementById('rpe_select').value;
-      const injury = document.getElementById('injury_select').value;
-      const text = document.getElementById('feedback_text').value;
-      
-      fetch('/submit_feedback', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ rpe, injury, text })
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          alert('反馈已提交，感谢您的参与！');
-          document.getElementById('feedback_text').value = '';
+    if (feedbackLink && feedbackDiv) {
+      feedbackLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        feedbackDiv.style.display = feedbackDiv.style.display === 'block' ? 'none' : 'block';
+        if (feedbackDiv.style.display === 'block') {
+          feedbackDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       });
     }
-  </script>
+  });
+
+  function submitFeedback() {
+    const rpe = document.getElementById('rpe_select').value;
+    const injury = document.getElementById('injury_select').value;
+    const text = document.getElementById('feedback_text').value;
+
+    fetch('/submit_feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rpe, injury, text })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.ok || data.success) {
+        alert('反馈已提交，感谢你的参与。');
+        document.getElementById('feedback_text').value = '';
+      } else if (data.error) {
+        alert(data.error);
+      }
+    });
+  }
+</script>
 </body>
 </html>

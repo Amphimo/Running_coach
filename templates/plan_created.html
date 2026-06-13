@@ -1,72 +1,179 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+  .success-hero {
+    text-align: center;
+    padding: 48px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .success-hero .check-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--success-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .success-hero .check-circle svg {
+    width: 32px;
+    height: 32px;
+    color: var(--success);
+  }
+  .success-hero h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+  .success-hero p {
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+  .success-hero .plan-name {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .next-steps {
+    display: grid;
+    gap: 12px;
+  }
+  .next-step-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: inherit;
+    transition: all var(--transition);
+    box-shadow: var(--shadow-sm);
+  }
+  .next-step-link:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .next-step-link .step-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .next-step-link .step-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .next-step-link .step-icon.blue { background: var(--accent-light); color: var(--accent); }
+  .next-step-link .step-icon.green { background: var(--success-light); color: var(--success); }
+  .next-step-link .step-icon.amber { background: var(--warning-light); color: var(--warning); }
+  .next-step-link .step-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .next-step-link .step-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .tips-card {
+    background: var(--bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .tips-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+  .tips-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .tips-card li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 4px 0 4px 16px;
+    position: relative;
+    line-height: 1.6;
+  }
+  .tips-card li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+  }
+</style>
 
-<div class="card" style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-  <div style="font-size: 64px; margin-bottom: 16px;">🎉</div>
-  <h2 style="margin: 0 0 12px 0;">课表创建成功！</h2>
-  <div style="font-size: 18px; opacity: 0.95;">
-    「{{ plan_name }}」已成功创建并设为当前活跃课表
+<div class="success-hero">
+  <div class="check-circle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2>课表创建成功</h2>
+  <p>「<span class="plan-name">{{ plan_name }}</span>」已成功创建并设为当前活跃课表</p>
+</div>
+
+<div class="card" style="padding:0;background:none;border:none;box-shadow:none;">
+  <div class="next-steps">
+    <a href="{{ url_for('view_plan', plan_id=plan_id) }}" class="next-step-link">
+      <div class="step-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div>
+        <div class="step-title">查看训练日历</div>
+        <div class="step-desc">查看详细的训练计划，了解每天的训练内容和目标</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('view_plans') }}" class="next-step-link">
+      <div class="step-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div>
+        <div class="step-title">查看所有课表</div>
+        <div class="step-desc">管理你的所有训练课表，切换或删除课表</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('index') }}" class="next-step-link">
+      <div class="step-icon amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </div>
+      <div>
+        <div class="step-title">创建另一个课表</div>
+        <div class="step-desc">为不同的训练目标创建更多课表</div>
+      </div>
+    </a>
   </div>
 </div>
 
-<div class="card">
-  <h3 style="margin-top: 0;">📋 接下来你可以：</h3>
-  
-  <div style="display: grid; gap: 16px; margin-top: 20px;">
-    <a href="{{ url_for('view_plan', plan_id=plan_id) }}" 
-       class="card" 
-       style="text-decoration: none; color: inherit; cursor: pointer; border: 2px solid #667eea; transition: all 0.2s;"
-       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(102,126,234,0.3)';"
-       onmouseout="this.style.transform=''; this.style.boxShadow='';">
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="font-size: 48px;">📅</div>
-        <div>
-          <h4 style="margin: 0 0 8px 0; color: #667eea;">查看训练日历</h4>
-          <div class="muted">查看详细的训练计划，了解每天的训练内容和目标</div>
-        </div>
-      </div>
-    </a>
-
-    <a href="{{ url_for('view_plans') }}" 
-       class="card" 
-       style="text-decoration: none; color: inherit; cursor: pointer; border: 2px solid #4CAF50; transition: all 0.2s;"
-       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(76,175,80,0.3)';"
-       onmouseout="this.style.transform=''; this.style.boxShadow='';">
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="font-size: 48px;">📚</div>
-        <div>
-          <h4 style="margin: 0 0 8px 0; color: #4CAF50;">查看所有课表</h4>
-          <div class="muted">管理你的所有训练课表，切换或删除课表</div>
-        </div>
-      </div>
-    </a>
-
-    <a href="{{ url_for('index') }}" 
-       class="card" 
-       style="text-decoration: none; color: inherit; cursor: pointer; border: 2px solid #FF9800; transition: all 0.2s;"
-       onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(255,152,0,0.3)';"
-       onmouseout="this.style.transform=''; this.style.boxShadow='';">
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="font-size: 48px;">➕</div>
-        <div>
-          <h4 style="margin: 0 0 8px 0; color: #FF9800;">创建另一个课表</h4>
-          <div class="muted">为不同的训练目标创建更多课表（如5K、10K、月跑量等）</div>
-        </div>
-      </div>
-    </a>
-  </div>
-</div>
-
-<div class="card" style="background: #f5f5f5;">
-  <h4 style="margin-top: 0;">💡 温馨提示</h4>
-  <div class="muted" style="line-height: 1.8;">
-    <ul style="margin: 8px 0; padding-left: 20px;">
-      <li>你可以同时保存多个不同目标的训练课表</li>
-      <li>每次只能有一个活跃课表，训练反馈会记录到活跃课表中</li>
-      <li>在"我的课表"页面可以切换活跃课表或删除不需要的课表</li>
-      <li>系统会自动检测课表冲突，避免重复的训练目标</li>
-    </ul>
-  </div>
+<div class="tips-card">
+  <h4>温馨提示</h4>
+  <ul>
+    <li>你可以同时保存多个不同目标的训练课表</li>
+    <li>每次只能有一个活跃课表，训练反馈会记录到活跃课表中</li>
+    <li>在“我的课表”页面可以切换活跃课表或删除不需要的课表</li>
+    <li>系统会自动检测课表冲突，避免重复的训练目标</li>
+  </ul>
 </div>
 
 {% endblock %}
